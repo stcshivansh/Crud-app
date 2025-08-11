@@ -64,8 +64,8 @@ const fetchProducts = async ()=>{
             selectedOptions:variant.node.selectedOptions
           }
         }),
-        metafields:product.node.metafields.edges.map((meta)=>meta.node
-        )
+        metafields:product.node.metafields.edges.find((meta)=>meta.node.namespace=="custom" ||null
+        )?.node
       }}
     )
     return finalData;
@@ -271,7 +271,7 @@ const updateMetafield = async (id, namespace, key, value, type) => {
   }
 };
 
-const updateSku = async(productId, variants)=>{
+const updateSku = async (variantId, sku,productId) => {
   try {
     const AT = await getATfromDB(process.env.SHOP);
     const headers = {
@@ -279,36 +279,38 @@ const updateSku = async(productId, variants)=>{
       "Content-Type": "application/json",
     };
 
-    const query = `mutation productVariantsBulkUpdate($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
-      productVariantsBulkUpdate(productId: $productId, variants: $variants) {
-        product {
-            id
-            title
-            variants(first: 10) {
-              edges {
-                node {
-                  id
-                  sku
-                }
-              }
+      const query = `
+         mutation productVariantUpdate($input: ProductVariantInput!) {
+          productVariantUpdate(input: $input) {
+            productVariant {
+              id
+              sku
+            }
+            userErrors {
+              field
+              message
             }
           }
-          userErrors {
-            field
-            message
-          }
-        }
-      }
-    }`
+        }`
+
     const variables = {
-      productId,variants
-    }
+      input: {
+        id: variantId,
+        sku: sku,
+      },
+    };
+
     const response = await apiConnector(
-      "POST",{ query, variables },headers
+      "POST",
+      { query, variables },
+      headers
     );
-    } catch (error) {
-      console.error("GraphQL error in updateMetafield service", error);
-      throw error;
+
+    return response;
+  } catch (error) {
+    console.error("GraphQL error in updateSku service", error);
+    throw error;
   }
-}
+};
+
 export {updateProduct, fetchProducts,createProducts,deleteProduct,deleteMetafield,updateMetafield,updateSku };

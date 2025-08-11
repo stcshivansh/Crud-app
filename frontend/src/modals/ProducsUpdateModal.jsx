@@ -4,191 +4,137 @@ import ConfirmationModal from './ConfirmationModal'
 import ProductApi from '../apis/apis'
 import toast from 'react-hot-toast'
 import { apiConnector } from '../apis/apiconnector'
-const {DELETE_META,UPDATE_META}=ProductApi
-const ProducsUpdateModal = ({setModal,selectedProduct,setSelectedProduct,addHandler,isUpdate,setUpdate}) => {
+import { ImCross } from "react-icons/im";
+const {DELETE_META,UPDATE_META,UPDATE_PRODUCT}=ProductApi
+const ProducsUpdateModal = ({setModal,selectedProduct,setSelectedProduct,addHandler,isUpdate,setUpdate,fetchData,product}) => {
   const[confirm,setConfirm]=useState(false)
-  const ids = useRef(null)
-  const metafieldTypes = [
-    "single_line_text_field",
-    "multi_line_text_field",
-    "number_integer",
-    "number_decimal",
-    "date",
-    "file_reference",
-    "boolean"
-  ];
-  
-  const [meta,setMeta]=useState({
-      type: "",
-      namespace: "custom",
-      key:"",
-      value:""
-  })
 
-  const changeHandler = (e)=>{
+  const colourScheme =" text-amber-300"
+  console.log(selectedProduct)
+    const changeHandler = (e) => {
     const { name, value } = e.target;
-    console.log("value id",value)
-    // Handle metafields key/value updates
-    if(name=="metafieldskey"){
-      setMeta((prev)=>({
-        ...prev,key:value
-      }))
-      // setSelectedProduct((prev)=>({...prev,
-      //   metafields:[{
-      //     ...prev.metafields[0],key:value
-      //   }]
-      // }))
+    if (name === 'Remark') {
+      setSelectedProduct(prev => ({
+        ...prev,
+        metafields: {
+          ...prev.metafields,
+            value: value
+        }
+      }));
+    } else {
+      setSelectedProduct(prev => ({
+        ...prev,
+        [name]: value
+      }));
     }
-    else if(name=="metafieldsvalue"){
-      setMeta((prev)=>({
-        ...prev,value:value
-      }))
+  }
+    const checkValidation =( )=>{
+      try {
+        if(selectedProduct.title==''){
+          toast.error("Enter title")
+          return
+        }
+        else setConfirm(true)
+      } catch (error) {
+        console.log(error)
       }
-      else if (name === "type") {
-        setMeta((prev) => ({ ...prev, type: value }));
-      } 
-      else setSelectedProduct((prev)=>({...prev,[e.target.name]:e.target.value}))
-    }
-    const metaHandler = ()=>{
-      if(meta.key ==''||meta.value=='')return
-      const id = ids.current
-      console.log(ids)
-      if(isUpdate){
-          updateMetaField()
-          // setSelectedProduct((prev) => ({
-          //   ...prev,
-          //   metafields: prev.metafields.map((item, index) =>
-          //     index === id ? meta : item
-          //   ),
-          // }));
-      }
-      else
-        setSelectedProduct((prev)=>({...prev,
-        metafields:
-          [...prev.metafields, meta]
-      }))
-      setMeta({
-        type: "single_line_text_field",
-        namespace: "custom",
-        key: "",
-        value: ""
-      });
-    }
-    const filterHandler = async (id)=>{
-      const obj = selectedProduct.metafields[id]
-      setSelectedProduct((prev) => ({
-          ...prev,
-          metafields: prev.metafields.filter((_, index) => index !== id)
-        }));
-        try {
-            const toastId = toast.loading("Fetching data..")
-            const response = await apiConnector('PATCH',DELETE_META,{
-                id: selectedProduct.id,
-                key: obj.key,
-                namespace :obj.namespace
-            });
-            toast.dismiss(toastId)
-            toast.success("Deleted successfully")
-            console.log(response)
-            fetchData()
-            } catch (error) {
-            console.log(error)
-            }
-    }
-    const editHandler = (index)=>{
-      const metaItem = selectedProduct.metafields[index]
-      setUpdate(true)
-      setMeta(metaItem)
-      ids.current=index
     }
     const updateMetaField = async()=>{
       try {
             const toastId = toast.loading("Fetching data..")
-            console.log("meta is ",meta)
-            // console.log(ids.current)
+            const response1 = await apiConnector('PATCH',UPDATE_PRODUCT,{
+              id: selectedProduct.id,
+              title: selectedProduct.title,
+              description: selectedProduct.description,
+              
+            });
             const response = await apiConnector('PATCH',UPDATE_META,{
               id: selectedProduct.id,
-              namespace: meta.namespace,
-              key: meta.key,
-              value: meta.value,
-              type: meta.type
+              namespace: selectedProduct.metafields.namespace,
+              key: selectedProduct.metafields.key,
+              value: selectedProduct.metafields.value,
+              type: selectedProduct.metafields.type
             });
             toast.dismiss(toastId)
+            
             toast.success("updated successfully")
-            console.log(response)
-            fetchData()
+            // console.log(response1)
             } catch (error) {
             console.log(error)
+            }
+            finally{
+
+              setUpdate(false)
+              setConfirm(false)
+              setModal(false)
+              
+              setSelectedProduct({
+                title:"",
+                description:"",
+                metafields:{
+                  type: "single_line_text_field",
+                  namespace: "custom",
+                  key:"Remark",
+                  value:""
+                }
+              })
             }
     }
     // console.log("global meta ids",ids.current)
   return (
-    <div style={{position:"fixed" ,top: 0,
-        left: 0,
+    <div style={{
+        position: "fixed",
+        top: "50%",
+        left: "50%",
+        transform: "translate(-50%, -50%)",
         width: "100vw",
         height: "100vh",
         display: "flex",
         backgroundColor: "rgba(0, 0, 0, 0.5)",
         justifyContent: "center",
-        }}>
+        alignItems: "center",
+      }}>
+
       <div style={{
           backgroundColor: "black",
           padding: "2rem",
           marginTop:"1rem",
           borderRadius: "10px",
           height: "fit-content",
+          width:"500px"
           
-      }} className=' w-1/2 flex justify-between' >
-        <div className=' flex flex-col gap-5 w-1/2'>
-          <button className=' relative ' onClick={()=>setModal(false)}>close  modal</button>
-          
+      }} className=' flex justify-between items-center' >
+        <div className='relative flex flex-col gap-5 w-full'>
+          <ImCross className=' absolute right-0 top-[-9px] cursor-pointer'  onClick={()=>{setModal(false); setUpdate(false)}}/>
           <label htmlFor='title'>Title</label>
-          <input id='title' name='title' value={selectedProduct.title} onChange={changeHandler}/>
+          <input id='title' name='title' value={selectedProduct.title } className=' p-1' onChange={changeHandler}/>
           <label htmlFor='description'>Description</label>
-          <input id='description' name='description' value={selectedProduct.description} onChange={changeHandler}/>
-          {/* har variant ke lie sku or options honge */}
-          <div className='  flex flex-col gap-1.5'>
-            <label >Metafield Type:</label>
-            <select name="type" value={meta.type} onChange={changeHandler}>
-              {metafieldTypes.map((t) => (
-                <option key={t} value={t} className=' text-black'>
-                  {t}
-                </option>
-              ))}
-            </select>
-
-
-            <label htmlFor='metafieldskey' className=''>Metafield Key</label>
-            <input id='metafieldskey' name='metafieldskey' value={meta.key || ""} onChange={changeHandler}  />
-            <br></br>
-            <label htmlFor='metafieldsvalue'>Metafield Value</label>
-            <input id='metafieldsvalue' name='metafieldsvalue' value={meta.value || ""} onChange={changeHandler}/>
-
-          </div>
-          <button onClick={()=>metaHandler()}>{isUpdate ?"Update Metafield" : "Add Metafield" }</button>
-          <button onClick={()=>setConfirm(true)}>{isUpdate ?"Update Product" : "Add Product"}</button>
+          <textarea className='border border-white rounded-md p-1.5'
+          rows={10} id='description' name='description' value={selectedProduct.description} onChange={changeHandler}/>
+            <label htmlFor='Remark'>Remarks</label>
+            <input id='Remark' name='Remark' value={selectedProduct?.metafields?.value || ""} onChange={changeHandler}/>
+          <button className=' rounded-md w-fit' onClick={()=>{
+            checkValidation()
+            
+          }}>{isUpdate ?"Update Product" : "Add Product"}</button>
 
 
           {/* metafields key value storage */}
         </div>
-        <div className=' w-1/3 flex flex-col gap-3'>
-          <span>Title : {selectedProduct.title || "null"}</span>
-          <span>Description : {selectedProduct.description|| "null"}</span>
+        {/* <div className=' w-1/3 flex flex-col gap-3'>
+          <span className=' text-2xl'>Title : </span><span>{selectedProduct?.title || "Enter Title"}</span>
+          <span className=' text-2xl'>Description : </span><span>{selectedProduct?.description|| "Enter Description"}</span>
           {
-            selectedProduct && selectedProduct.metafields.map((prod,index)=>(
+            
               <div className='flex'>
                 <div>
-                  <span>Metafield key : {prod.key}</span>
-                  <br/>
-                  <span>Metafield value : {prod.value}</span>
+                  <span className=' text-2xl'>Remarks : </span><br></br><span>{selectedProduct?.metafields?.value || "Enter remarks"}</span>
                 </div>
-                <button className=' rounded-md h-10' onClick={()=>editHandler(index)}>edit</button>
-                <button className=' rounded-md h-10' onClick={()=>filterHandler(index)}>X</button>
               </div>
-            ))
+            
           }
           
-        </div>
+        </div> */}
 
       </div>
       {confirm&&<ConfirmationModal setConfirm={setConfirm} addHandler={addHandler} updateMetaField={updateMetaField} isUpdate={isUpdate}/>}

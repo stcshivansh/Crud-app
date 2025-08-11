@@ -10,21 +10,30 @@ const Products = () => {
   const [selectedProduct, setSelectedProduct] = useState({
     title:"",
     description:"",
-    metafields:[]
+    metafields:{
+      type: "single_line_text_field",
+      namespace: "custom",
+      key:"Remark",
+      value:""
+    }
   });
+
   const[isUpdate,setUpdate]=useState(false)
-  const fetchData = async()=>{
+  const fetchData = async(first)=>{
     console.log("api calling")
-    const toastId = toast.loading("Fetching data..")
+    let toastId
+    if(first){
+    toastId = toast.loading("Fetching data..")}
     const response = await apiConnector('GET',GET_PRODUCT);
     response.reverse()
     console.log(response)
+    if(toastId)
     toast.dismiss(toastId)
     toast.success("Fetched successfully")
     setProducts(response)
   }
   useEffect(()=>{
-    fetchData()
+    fetchData("hi")
   },[])
 
   const deleteHandler =async(id)=>{
@@ -32,9 +41,9 @@ const Products = () => {
       const toastId = toast.loading("Fetching data..")
       const response = await apiConnector('DELETE',DELETE_PRODUCT,{id});
       toast.dismiss(toastId)
+      product.filter((ele)=>ele.id !==selectedProduct.id)
       toast.success("Deleted successfully")
       console.log(response)
-      fetchData()
     } catch (error) {
       console.log(error)
     }
@@ -44,7 +53,7 @@ const Products = () => {
     try {
         const res = product.filter((p) => p.id === id);
         setSelectedProduct(res[0])
-        console.log(res)
+        console.log("res is ",res)
         setModal(true)
         setUpdate(true)
       // const response = await apiConnector('PATCH',UPDATE_PRODUCT,{...selectedProduct});
@@ -70,20 +79,13 @@ const Products = () => {
     }
   }
 
-  const checkhandler = async()=>{
-    const toastID = toast.loading("loading beta ji")
-    setTimeout(() => {
-      toast.dismiss(toastID)
-      toast.success("done")
-    }, 2000);
-  }
 
-  // console.log("rendering")
   if(product.length==0){
     return <div className=' text-center'>
       Fetching products...
     </div>
   }
+  console.log(product)
 
   return (
     <div className=' w-full'>
@@ -124,11 +126,12 @@ const Products = () => {
                 ))
               }</td>
               <td>
-                { p.metafields.length!=0 ?
-                  p.metafields.map((meta)=>(
-                    <span className=' block'>{meta.key} -{meta.value}</span>
-                  )): <span>No metafield found</span>
-                }
+               {
+                p.metafields  ?
+                  <span className=' block'>{p?.metafields?.key} -{p?.metafields?.value}</span>:<span>Empty</span>
+               }
+                  
+                
               </td>
               <td>
                 <button onClick={()=>editHandler(p.id)}>
@@ -150,6 +153,8 @@ const Products = () => {
         addHandler={addHandler}
         isUpdate={isUpdate}
         setUpdate={setUpdate}
+        fetchData={fetchData}
+        product={product}
       />}
     </div>
   )
