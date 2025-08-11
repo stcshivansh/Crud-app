@@ -1,0 +1,12 @@
+import { createProduct, deleteProduct, getProducts, updateProduct,deleteMetafield,updateMeta } from "../controller/product.controller.js";
+import express from "express";
+const router = express.Router();
+
+router.get("/getAllProducts",getProducts);
+router.post("/createProduct",createProduct);
+router.delete("/deleteProduct",deleteProduct);
+router.patch("/updateProduct", updateProduct);
+router.patch("/deleteMetaField", deleteMetafield);
+router.patch("/updateMetaField", updateMeta);
+
+export default router
