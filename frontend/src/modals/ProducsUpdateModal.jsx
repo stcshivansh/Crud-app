@@ -41,7 +41,7 @@ const ProducsUpdateModal = ({setModal,selectedProduct,setSelectedProduct,addHand
     }
     const updateMetaField = async()=>{
       try {
-            const toastId = toast.loading("Fetching data..")
+            const toastId = toast.loading("Updating data..")
             const response1 = await apiConnector('PATCH',UPDATE_PRODUCT,{
               id: selectedProduct.id,
               title: selectedProduct.title,
@@ -67,7 +67,7 @@ const ProducsUpdateModal = ({setModal,selectedProduct,setSelectedProduct,addHand
               setUpdate(false)
               setConfirm(false)
               setModal(false)
-              
+              fetchData()
               setSelectedProduct({
                 title:"",
                 description:"",

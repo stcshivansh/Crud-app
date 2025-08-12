@@ -27,9 +27,9 @@ const Products = () => {
     const response = await apiConnector('GET',GET_PRODUCT);
     response.reverse()
     console.log(response)
-    if(toastId)
+    if(toastId){
     toast.dismiss(toastId)
-    toast.success("Fetched successfully")
+    toast.success("Fetched successfully")}
     setProducts(response)
   }
   useEffect(()=>{
@@ -38,10 +38,12 @@ const Products = () => {
 
   const deleteHandler =async(id)=>{
     try {
-      const toastId = toast.loading("Fetching data..")
+      const toastId = toast.loading("Loading..")
       const response = await apiConnector('DELETE',DELETE_PRODUCT,{id});
       toast.dismiss(toastId)
-      product.filter((ele)=>ele.id !==selectedProduct.id)
+      const filteredData = product.filter((ele)=>ele.id !==id)
+      console.log("filtered data",filteredData)
+      setProducts(filteredData)
       toast.success("Deleted successfully")
       console.log(response)
     } catch (error) {
@@ -53,12 +55,10 @@ const Products = () => {
     try {
         const res = product.filter((p) => p.id === id);
         setSelectedProduct(res[0])
-        console.log("res is ",res)
         setModal(true)
         setUpdate(true)
       // const response = await apiConnector('PATCH',UPDATE_PRODUCT,{...selectedProduct});
       // console.log(response)
-      // fetchData()
     } catch (error) {
       console.log(error)
     }
@@ -67,7 +67,6 @@ const Products = () => {
   const addHandler =async()=>{
     try {
       const toastId = toast.loading("Adding data..")
-      console.log(selectedProduct)
       const response = await apiConnector('POST',CREATE_PRODUCT,{...selectedProduct});
       toast.dismiss(toastId)
       toast.success("Added successfully")

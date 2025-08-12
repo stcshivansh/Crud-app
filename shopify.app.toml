@@ -3,7 +3,7 @@
 client_id = "7731ba3a67db45cd5e6a816d0b134b75"
 name = "mern-crud-app"
 handle = "mern-crud-app"
-application_url = "https://lined-chuck-allow-actions.trycloudflare.com"
+application_url = "https://friendly-correctly-assistance-shade.trycloudflare.com"
 embedded = true
 
 [build]
@@ -18,7 +18,7 @@ api_version = "2025-07"
 scopes = "write_products"
 
 [auth]
-redirect_urls = ["https://lined-chuck-allow-actions.trycloudflare.com/auth/callback", "https://lined-chuck-allow-actions.trycloudflare.com/auth/shopify/callback", "https://lined-chuck-allow-actions.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://friendly-correctly-assistance-shade.trycloudflare.com/auth/callback", "https://friendly-correctly-assistance-shade.trycloudflare.com/auth/shopify/callback", "https://friendly-correctly-assistance-shade.trycloudflare.com/api/auth/callback"]
 
 [pos]
 embedded = false
